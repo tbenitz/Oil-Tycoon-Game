@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLACK GOLD • Oilfield Tycoon</title>
+<link rel="icon" href="assets/derrick.svg">
+<link rel="stylesheet" href="style.css">
+<script>
+const gpu = location.search.includes('gpu=1') && navigator.gpu;
+document.write('<script type="importmap">'+JSON.stringify({imports:{three:'./vendor/three.'+(gpu?'webgpu.js':'module.min.js')}})+'<\/script>');
+</script>
+</head>
+<body>
+<canvas id="view" aria-label="3D oilfield. Drag to orbit and scroll to zoom."></canvas>
+<section id="hud">
+<header>
+  <div class="brand"><img src="assets/derrick.svg" alt="">BLACK<b>GOLD</b></div>
+  <div id="place"><span class="tag" id="region"></span><strong id="loc"></strong></div>
+  <canvas id="compass" width="540" height="94"></canvas>
+  <div id="finance" class="panel">
+  <button data-a="overview"><small>Cash</small><strong id="cash"></strong></button>
+  <button data-a="market"><small>Crude / bbl</small><strong id="price"></strong></button>
+  <button data-a="clock"><small id="day"></small><strong id="hour"></strong></button>
+  </div>
+  <button class="panel" data-a="pause" title="Pause or resume (P)" id="pause"></button>
+  <button class="panel" data-a="settings" title="Settings & saves (Esc)" id="settings"></button>
+</header>
+<div id="timeBar" class="panel" hidden></div>
+<div id="target"><div id="targetText"></div><div id="diamond"></div></div>
+<div id="mapBox" class="panel">
+<button data-a="map" id="minibtn" title="Survey map (M)"><canvas id="mini" width="480" height="300"></canvas></button>
+<div id="mapFooter"><span id="speed"></span><span id="vehicle"></span></div>
+</div>
+<section id="task" class="panel"></section>
+<div id="telemetry" class="panel" hidden></div>
+<div id="lens"></div>
+<div id="controls"></div>
+<div id="wheel" hidden></div>
+<div id="cutUI" hidden><div class="panel" id="cutLabel"></div><div id="cutMarks"></div>
+<label class="panel">Slice <input type="range" min="-50" max="50" step="1" value="0" id="slice"><span id="offset">0 m</span></label></div>
+</section>
+<div id="sheet" hidden><div id="dialog" role="dialog" aria-modal="true" aria-label="Field terminal"></div></div>
+<div id="toast" role="status"></div>
+<div id="loading"><div class="brand"><img src="assets/derrick.svg" alt="">BLACK<b>GOLD</b></div><div class="stripe"></div><span class="tag">Preparing the oilfield</span></div>
+<script type="module">
+import('./src/main.js').catch(e=>{
+ console.error(e);
+ if(gpu){ location.replace(location.pathname); return; }
+ document.querySelector('#loading .tag').textContent='Unable to load the oilfield. '+e.message+' · Enable graphics acceleration and reload.';
+});
+</script>
+</body></html>

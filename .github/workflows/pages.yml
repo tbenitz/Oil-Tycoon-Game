@@ -1,0 +1,39 @@
+name: Test and publish BLACK GOLD
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify scripts and simulation
+        run: |
+          for script in src/*.js; do node --check "$script"; done
+          node --test tests/sim.mjs
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Stage browser files
+        run: |
+          mkdir _site
+          cp -R assets src vendor index.html style.css _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: publish
